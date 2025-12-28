@@ -47,9 +47,21 @@ body{
 }
 .weatherCurrent{
   display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  padding-right:24px;
+}
+.weatherLocation{
+  font-size:12px;
+  opacity:.6;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.weatherMain{
+  display:flex;
   align-items:center;
   gap:14px;
-  padding-right:24px;
 }
 .weatherTemp{
   font-size:52px;
@@ -250,8 +262,11 @@ body{
       <div class="weatherSection">
         <div class="weatherCard">
           <div class="weatherCurrent">
-            <div class="weatherTemp" id="temp">--°</div>
-            <div class="weatherIcon" id="weatherIcon"></div>
+            <div class="weatherLocation">Kadena, Okinawa</div>
+            <div class="weatherMain">
+              <div class="weatherTemp" id="temp">--°</div>
+              <div class="weatherIcon" id="weatherIcon"></div>
+            </div>
           </div>
           <div class="weatherDivider"></div>
           <div class="forecast" id="forecast"></div>
