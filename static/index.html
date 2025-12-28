@@ -598,7 +598,7 @@ function tick(){
   ];
   worldClocks.forEach(c => {
     const el = document.getElementById(c.id);
-    if (el) el.textContent = n.toLocaleTimeString("en-US", {timeZone: c.tz, hour: "2-digit", minute: "2-digit", hour12: false});
+    if (el) el.textContent = n.toLocaleTimeString("en-US", {timeZone: c.tz, hour: "2-digit", minute: "2-digit", hour12: false}).replace(":", "");
   });
 }
 
