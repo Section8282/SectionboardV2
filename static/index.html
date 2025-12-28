@@ -298,6 +298,28 @@ body{
   opacity:.6;
   margin-top:4px;
 }
+.due-badge{
+  display:inline-block;
+  padding:2px 6px;
+  border-radius:3px;
+  font-weight:600;
+  font-size:10px;
+  letter-spacing:0.3px;
+}
+.due-badge.today{
+  background:rgba(255,193,7,.25);
+  color:#ffc107;
+}
+.due-badge.overdue{
+  background:rgba(255,107,107,.25);
+  color:#ff6b6b;
+}
+.todoItem.due-today{
+  background:rgba(255,193,7,.12);
+}
+.todoItem.due-overdue{
+  background:rgba(255,107,107,.12);
+}
 .inboundCard{
   background:rgba(255,255,255,.08);
   border-radius:8px;
@@ -745,6 +767,14 @@ function renderInboundsList(inbounds){
   }
 }
 
+function getDueStatus(dueDate){
+  if(!dueDate) return null;
+  const today = ymdInTokyo(new Date());
+  if(dueDate < today) return 'overdue';
+  if(dueDate === today) return 'today';
+  return null;
+}
+
 function renderTaskersList(tasks){
   const container = document.getElementById("taskersList");
   if(!container) return;
@@ -752,7 +782,8 @@ function renderTaskersList(tasks){
   
   tasks.slice(0, 10).forEach(task => {
     const item = document.createElement("div");
-    item.className = `todoItem priority${task.priority}`;
+    const dueStatus = task.due ? getDueStatus(task.due.date) : null;
+    item.className = `todoItem priority${task.priority}${dueStatus ? ' due-' + dueStatus : ''}`;
     
     const content = document.createElement("div");
     content.className = "todoItemContent";
@@ -763,8 +794,14 @@ function renderTaskersList(tasks){
     meta.className = "todoItemDue";
     const parts = [];
     if(task.recurrence) parts.push(task.recurrence === 'weekly' ? 'Weekly' : 'Monthly');
-    if(task.due) parts.push(task.due.date);
-    if(parts.length) meta.textContent = parts.join(' • ');
+    if(dueStatus === 'overdue') {
+      parts.push('<span class="due-badge overdue">OVERDUE</span>');
+    } else if(dueStatus === 'today') {
+      parts.push('<span class="due-badge today">DUE TODAY</span>');
+    } else if(task.due) {
+      parts.push(task.due.date);
+    }
+    if(parts.length) meta.innerHTML = parts.join(' • ');
     if(parts.length) item.appendChild(meta);
     
     container.appendChild(item);
