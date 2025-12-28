@@ -7,6 +7,24 @@ from functools import wraps
 import json
 import psycopg2
 from psycopg2.extras import RealDictCursor
+import ipaddress
+
+def get_real_client_ip(req):
+    """Get the real client IP, accounting for proxies"""
+    forwarded_for = req.headers.get('X-Forwarded-For', '')
+    if forwarded_for:
+        # Get the first (original client) IP from the chain
+        client_ip = forwarded_for.split(',')[0].strip()
+        return client_ip
+    return req.remote_addr
+
+def is_local_network(ip_str):
+    """Check if IP address is from local/private network"""
+    try:
+        ip = ipaddress.ip_address(ip_str)
+        return ip.is_private or ip.is_loopback or ip.is_link_local
+    except (ValueError, TypeError):
+        return False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "static"))
@@ -262,16 +280,18 @@ def get_tasks():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     error = None
+    client_ip = get_real_client_ip(request)
+    is_local = is_local_network(client_ip)
     if not ADMIN_PASSWORD:
         error = "Admin password not configured. Set ADMIN_PASSWORD environment variable."
-        return render_template("login.html", error=error, disabled=True)
+        return render_template("login.html", error=error, disabled=True, is_local=is_local)
     if request.method == "POST":
         password = request.form.get("password", "")
         if password == ADMIN_PASSWORD:
             session['admin_logged_in'] = True
             return redirect(url_for('admin_page'))
         error = "Incorrect password"
-    return render_template("login.html", error=error)
+    return render_template("login.html", error=error, is_local=is_local)
 
 @app.get("/admin/logout")
 def admin_logout():
