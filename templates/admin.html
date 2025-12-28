@@ -40,7 +40,7 @@ h1{font-size:24px;font-weight:600;}
   grid-template-columns:1fr 1fr;
   gap:24px;
 }
-@media(max-width:768px){
+@media(max-width:900px){
   .columns{grid-template-columns:1fr;}
 }
 .column{
@@ -60,22 +60,11 @@ h1{font-size:24px;font-weight:600;}
 }
 .add-form{
   display:flex;
+  flex-wrap:wrap;
   gap:8px;
   margin-bottom:16px;
 }
-.add-form input[type="text"]{
-  flex:1;
-  padding:10px 12px;
-  border-radius:6px;
-  border:1px solid rgba(255,255,255,.2);
-  background:rgba(0,0,0,.3);
-  color:#fff;
-  font-size:14px;
-}
-.add-form input[type="text"]:focus{
-  outline:none;
-  border-color:rgba(100,150,255,.5);
-}
+.add-form input[type="text"],
 .add-form input[type="date"]{
   padding:10px 12px;
   border-radius:6px;
@@ -83,8 +72,16 @@ h1{font-size:24px;font-weight:600;}
   background:rgba(0,0,0,.3);
   color:#fff;
   font-size:14px;
-  width:140px;
 }
+.add-form input[type="text"]:focus,
+.add-form input[type="date"]:focus{
+  outline:none;
+  border-color:rgba(100,150,255,.5);
+}
+.add-form input.name-input{flex:1;min-width:120px;}
+.add-form input.afsc-input{width:90px;}
+.add-form input.sponsor-input{width:140px;}
+.add-form input.date-input{width:140px;}
 .add-form select{
   padding:10px 12px;
   border-radius:6px;
@@ -104,14 +101,50 @@ h1{font-size:24px;font-weight:600;}
   cursor:pointer;
   white-space:nowrap;
 }
-.add-form button:hover{
-  opacity:.9;
-}
-.task-list{
+.add-form button:hover{opacity:.9;}
+.task-list,.inbound-list{
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:10px;
 }
+.inbound-card{
+  background:rgba(255,255,255,.08);
+  padding:14px 16px;
+  border-radius:10px;
+  border-left:4px solid #4ecdc4;
+}
+.inbound-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:8px;
+}
+.inbound-name{
+  font-size:16px;
+  font-weight:600;
+}
+.inbound-date{
+  font-size:12px;
+  background:rgba(78,205,196,.2);
+  color:#4ecdc4;
+  padding:4px 8px;
+  border-radius:4px;
+  font-weight:500;
+}
+.inbound-details{
+  display:flex;
+  gap:16px;
+  font-size:13px;
+  opacity:.7;
+  margin-bottom:10px;
+}
+.inbound-detail{display:flex;gap:4px;}
+.inbound-label{opacity:.6;}
+.inbound-actions{
+  display:flex;
+  gap:6px;
+}
+.inbound-actions form{display:inline;}
 .task{
   display:flex;
   align-items:center;
@@ -124,24 +157,12 @@ h1{font-size:24px;font-weight:600;}
 .task.priority-1{border-left-color:#ff6b6b;}
 .task.priority-2{border-left-color:#ffa94d;}
 .task.priority-3{border-left-color:#69db7c;}
-.task-content{
-  flex:1;
-}
-.task-title{
-  font-weight:500;
-  font-size:14px;
-}
-.task-due{
-  font-size:12px;
-  opacity:.5;
-  margin-top:2px;
-}
-.task-actions{
-  display:flex;
-  gap:6px;
-}
+.task-content{flex:1;}
+.task-title{font-weight:500;font-size:14px;}
+.task-due{font-size:12px;opacity:.5;margin-top:2px;}
+.task-actions{display:flex;gap:6px;}
 .task-actions form{display:inline;}
-.btn-complete,.btn-delete{
+.btn-complete,.btn-delete,.btn-arrived{
   padding:6px 10px;
   border-radius:4px;
   border:none;
@@ -149,7 +170,7 @@ h1{font-size:24px;font-weight:600;}
   cursor:pointer;
   transition:opacity .15s;
 }
-.btn-complete{
+.btn-complete,.btn-arrived{
   background:rgba(100,200,100,.3);
   color:#69db7c;
 }
@@ -157,7 +178,7 @@ h1{font-size:24px;font-weight:600;}
   background:rgba(255,100,100,.2);
   color:#ff6b6b;
 }
-.btn-complete:hover,.btn-delete:hover{opacity:.8;}
+.btn-complete:hover,.btn-delete:hover,.btn-arrived:hover{opacity:.8;}
 .empty{
   text-align:center;
   padding:24px;
@@ -183,38 +204,45 @@ h1{font-size:24px;font-weight:600;}
 <div class="columns">
   <div class="column">
     <h2>Inbounds</h2>
-    <form class="add-form" method="POST" action="{{ url_for('add_task') }}">
-      <input type="hidden" name="list_name" value="inbounds">
-      <input type="text" name="title" placeholder="Add new task..." required>
-      <input type="date" name="due_date">
-      <select name="priority">
-        <option value="4">Normal</option>
-        <option value="1">Urgent</option>
-        <option value="2">High</option>
-        <option value="3">Medium</option>
-      </select>
+    <form class="add-form" method="POST" action="{{ url_for('add_inbound') }}">
+      <input type="date" name="arrival_date" class="date-input" required title="Arrival Date">
+      <input type="text" name="name" class="name-input" placeholder="Name" required>
+      <input type="text" name="afsc" class="afsc-input" placeholder="AFSC">
+      <input type="text" name="sponsor" class="sponsor-input" placeholder="Sponsor">
       <button type="submit">Add</button>
     </form>
-    <div class="task-list">
-      {% for task in inbounds %}
-      <div class="task priority-{{ task.priority }}">
-        <div class="task-content">
-          <div class="task-title">{{ task.title }}</div>
-          {% if task.due_date %}
-          <div class="task-due">Due: {{ task.due_date }}</div>
+    <div class="inbound-list">
+      {% for person in inbounds %}
+      <div class="inbound-card">
+        <div class="inbound-header">
+          <div class="inbound-name">{{ person.name }}</div>
+          <div class="inbound-date">{{ person.arrival_date.strftime('%d %b %Y') if person.arrival_date else 'TBD' }}</div>
+        </div>
+        <div class="inbound-details">
+          {% if person.afsc %}
+          <div class="inbound-detail">
+            <span class="inbound-label">AFSC:</span>
+            <span>{{ person.afsc }}</span>
+          </div>
+          {% endif %}
+          {% if person.sponsor %}
+          <div class="inbound-detail">
+            <span class="inbound-label">Sponsor:</span>
+            <span>{{ person.sponsor }}</span>
+          </div>
           {% endif %}
         </div>
-        <div class="task-actions">
-          <form method="POST" action="{{ url_for('complete_task', task_id=task.id) }}">
-            <button type="submit" class="btn-complete">Done</button>
+        <div class="inbound-actions">
+          <form method="POST" action="{{ url_for('mark_arrived', inbound_id=person.id) }}">
+            <button type="submit" class="btn-arrived">Arrived</button>
           </form>
-          <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}">
+          <form method="POST" action="{{ url_for('delete_inbound', inbound_id=person.id) }}">
             <button type="submit" class="btn-delete">Delete</button>
           </form>
         </div>
       </div>
       {% else %}
-      <div class="empty">No tasks in Inbounds</div>
+      <div class="empty">No incoming personnel</div>
       {% endfor %}
     </div>
   </div>
@@ -223,8 +251,8 @@ h1{font-size:24px;font-weight:600;}
     <h2>Inbox</h2>
     <form class="add-form" method="POST" action="{{ url_for('add_task') }}">
       <input type="hidden" name="list_name" value="inbox">
-      <input type="text" name="title" placeholder="Add new task..." required>
-      <input type="date" name="due_date">
+      <input type="text" name="title" class="name-input" placeholder="Add new task..." required>
+      <input type="date" name="due_date" class="date-input">
       <select name="priority">
         <option value="4">Normal</option>
         <option value="1">Urgent</option>

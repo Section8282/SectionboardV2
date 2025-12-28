@@ -43,6 +43,19 @@ def init_db():
         )
     ''')
     cur.execute('CREATE INDEX IF NOT EXISTS idx_tasks_list ON tasks(list_name, is_completed, sort_index)')
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS inbounds (
+            id SERIAL PRIMARY KEY,
+            arrival_date DATE NOT NULL,
+            name TEXT NOT NULL,
+            afsc VARCHAR(20),
+            sponsor TEXT,
+            notes TEXT,
+            is_arrived BOOLEAN DEFAULT FALSE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    cur.execute('CREATE INDEX IF NOT EXISTS idx_inbounds_arrival ON inbounds(is_arrived, arrival_date)')
     conn.commit()
     cur.close()
     conn.close()
@@ -163,30 +176,47 @@ def events():
 def get_tasks():
     conn = get_db()
     cur = conn.cursor(cursor_factory=RealDictCursor)
+    
     cur.execute('''
-        SELECT id, list_name, title, notes, due_date, is_completed, priority, sort_index
+        SELECT id, arrival_date, name, afsc, sponsor, notes
+        FROM inbounds 
+        WHERE is_arrived = FALSE
+        ORDER BY arrival_date
+    ''')
+    inbound_rows = cur.fetchall()
+    
+    cur.execute('''
+        SELECT id, title, notes, due_date, priority
         FROM tasks 
-        WHERE is_completed = FALSE
+        WHERE list_name = 'inbox' AND is_completed = FALSE
         ORDER BY sort_index, created_at
     ''')
-    rows = cur.fetchall()
+    inbox_rows = cur.fetchall()
     cur.close()
     conn.close()
     
-    result = {"inbounds": [], "inbox": []}
-    for row in rows:
-        task = {
+    inbounds = []
+    for row in inbound_rows:
+        inbounds.append({
+            "id": row["id"],
+            "arrival_date": str(row["arrival_date"]) if row["arrival_date"] else None,
+            "name": row["name"],
+            "afsc": row["afsc"],
+            "sponsor": row["sponsor"],
+            "notes": row["notes"]
+        })
+    
+    inbox = []
+    for row in inbox_rows:
+        inbox.append({
             "id": row["id"],
             "content": row["title"],
             "notes": row["notes"],
             "due": {"date": str(row["due_date"])} if row["due_date"] else None,
             "priority": row["priority"]
-        }
-        if row["list_name"] == "inbounds":
-            result["inbounds"].append(task)
-        else:
-            result["inbox"].append(task)
-    return jsonify(result)
+        })
+    
+    return jsonify({"inbounds": inbounds, "inbox": inbox})
 
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
@@ -212,13 +242,12 @@ def admin_logout():
 def admin_page():
     conn = get_db()
     cur = conn.cursor(cursor_factory=RealDictCursor)
-    cur.execute('SELECT * FROM tasks WHERE is_completed = FALSE ORDER BY list_name, sort_index, created_at')
-    tasks = cur.fetchall()
+    cur.execute('SELECT * FROM inbounds WHERE is_arrived = FALSE ORDER BY arrival_date')
+    inbounds = cur.fetchall()
+    cur.execute('SELECT * FROM tasks WHERE list_name = %s AND is_completed = FALSE ORDER BY sort_index, created_at', ('inbox',))
+    inbox = cur.fetchall()
     cur.close()
     conn.close()
-    
-    inbounds = [t for t in tasks if t['list_name'] == 'inbounds']
-    inbox = [t for t in tasks if t['list_name'] == 'inbox']
     return render_template("admin.html", inbounds=inbounds, inbox=inbox)
 
 @app.post("/admin/tasks")
@@ -258,6 +287,48 @@ def delete_task(task_id):
     conn = get_db()
     cur = conn.cursor()
     cur.execute('DELETE FROM tasks WHERE id = %s', (task_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return redirect(url_for('admin_page'))
+
+@app.post("/admin/inbounds")
+@admin_login_required
+def add_inbound():
+    arrival_date = request.form.get("arrival_date")
+    name = request.form.get("name", "").strip()
+    afsc = request.form.get("afsc", "").strip()
+    sponsor = request.form.get("sponsor", "").strip()
+    
+    if name and arrival_date:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute('''
+            INSERT INTO inbounds (arrival_date, name, afsc, sponsor)
+            VALUES (%s, %s, %s, %s)
+        ''', (arrival_date, name, afsc or None, sponsor or None))
+        conn.commit()
+        cur.close()
+        conn.close()
+    return redirect(url_for('admin_page'))
+
+@app.post("/admin/inbounds/<int:inbound_id>/arrived")
+@admin_login_required
+def mark_arrived(inbound_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('UPDATE inbounds SET is_arrived = TRUE WHERE id = %s', (inbound_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return redirect(url_for('admin_page'))
+
+@app.post("/admin/inbounds/<int:inbound_id>/delete")
+@admin_login_required
+def delete_inbound(inbound_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('DELETE FROM inbounds WHERE id = %s', (inbound_id,))
     conn.commit()
     cur.close()
     conn.close()

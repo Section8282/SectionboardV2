@@ -42,12 +42,15 @@ Server runs on http://0.0.0.0:5000
 - `GET /wallpaper.jpg` - Background image
 - `GET /api/health` - Health check
 - `GET /api/events` - Returns merged calendar events (personal + US holidays)
-- `GET /api/tasks` - Returns tasks for Inbounds and Inbox lists
+- `GET /api/tasks` - Returns inbounds (personnel) and inbox tasks
 
 ### Admin Routes (requires login)
 - `GET /admin/login` - Login page
 - `GET /admin` - Task management interface
-- `POST /admin/tasks` - Add new task
+- `POST /admin/inbounds` - Add incoming personnel (arrival date, name, AFSC, sponsor)
+- `POST /admin/inbounds/<id>/arrived` - Mark personnel as arrived
+- `POST /admin/inbounds/<id>/delete` - Delete inbound record
+- `POST /admin/tasks` - Add inbox task
 - `POST /admin/tasks/<id>/complete` - Mark task complete
 - `POST /admin/tasks/<id>/delete` - Delete task
 

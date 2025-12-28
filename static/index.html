@@ -298,6 +298,40 @@ body{
   opacity:.6;
   margin-top:4px;
 }
+.inboundCard{
+  background:rgba(255,255,255,.08);
+  border-radius:8px;
+  padding:10px 12px;
+  border-left:3px solid #4ecdc4;
+  margin-bottom:8px;
+}
+.inboundHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:6px;
+}
+.inboundName{
+  font-weight:600;
+  font-size:14px;
+}
+.inboundDate{
+  font-size:11px;
+  background:rgba(78,205,196,.25);
+  color:#4ecdc4;
+  padding:2px 6px;
+  border-radius:3px;
+  font-weight:500;
+}
+.inboundDetails{
+  display:flex;
+  gap:12px;
+  font-size:11px;
+  opacity:.7;
+}
+.inboundDetail span:first-child{
+  opacity:.6;
+}
 </style>
 </head>
 
@@ -625,17 +659,73 @@ async function loadTasks(){
       return;
     }
     const data = await res.json();
-    renderTodoList("inboundsList", data.inbounds || []);
-    renderTodoList("inboxList", data.inbox || []);
+    renderInboundsList(data.inbounds || []);
+    renderInboxList(data.inbox || []);
   }catch(e){
     console.log("Tasks error:", e);
   }
 }
 
-function renderTodoList(elementId, tasks){
-  const container = document.getElementById(elementId);
+function formatDate(dateStr){
+  if(!dateStr) return "TBD";
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString("en-US", {day:"numeric", month:"short"});
+}
+
+function renderInboundsList(inbounds){
+  const container = document.getElementById("inboundsList");
   if(!container) return;
+  container.innerHTML = "";
   
+  inbounds.slice(0, 8).forEach(person => {
+    const card = document.createElement("div");
+    card.className = "inboundCard";
+    
+    const header = document.createElement("div");
+    header.className = "inboundHeader";
+    
+    const name = document.createElement("div");
+    name.className = "inboundName";
+    name.textContent = person.name;
+    header.appendChild(name);
+    
+    const date = document.createElement("div");
+    date.className = "inboundDate";
+    date.textContent = formatDate(person.arrival_date);
+    header.appendChild(date);
+    
+    card.appendChild(header);
+    
+    if(person.afsc || person.sponsor){
+      const details = document.createElement("div");
+      details.className = "inboundDetails";
+      
+      if(person.afsc){
+        const afsc = document.createElement("div");
+        afsc.className = "inboundDetail";
+        afsc.innerHTML = `<span>AFSC:</span> <span>${person.afsc}</span>`;
+        details.appendChild(afsc);
+      }
+      if(person.sponsor){
+        const sponsor = document.createElement("div");
+        sponsor.className = "inboundDetail";
+        sponsor.innerHTML = `<span>Sponsor:</span> <span>${person.sponsor}</span>`;
+        details.appendChild(sponsor);
+      }
+      card.appendChild(details);
+    }
+    
+    container.appendChild(card);
+  });
+  
+  if(inbounds.length === 0){
+    container.innerHTML = '<div style="opacity:.5;font-size:12px;">No incoming personnel</div>';
+  }
+}
+
+function renderInboxList(tasks){
+  const container = document.getElementById("inboxList");
+  if(!container) return;
   container.innerHTML = "";
   
   tasks.slice(0, 10).forEach(task => {
