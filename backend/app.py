@@ -155,20 +155,30 @@ def health():
 @app.get("/api/events")
 def events():
     merged = []
-    try:
-        personal_url = config.get("personal_calendar")
-        if personal_url:
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute('SELECT key, value FROM settings WHERE key LIKE %s', ('calendar_%',))
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    cal_settings = {row['key']: row['value'] for row in rows}
+    
+    personal_url = cal_settings.get("calendar_personal_url") or os.environ.get("PUBLIC_ICAL_URL", "")
+    if personal_url:
+        try:
             user_cal = fetch_ical(personal_url)
-            merged.extend(parse_events_from_calendar(user_cal, "icloud"))
-    except Exception as e:
-        pass
-    try:
-        holidays_url = config.get("holidays_calendar")
-        if holidays_url:
+            merged.extend(parse_events_from_calendar(user_cal, "personal"))
+        except Exception:
+            pass
+    
+    holidays_url = cal_settings.get("calendar_holidays_url", "")
+    if holidays_url:
+        try:
             hol_cal = fetch_ical(holidays_url)
             merged.extend(parse_events_from_calendar(hol_cal, "holiday"))
-    except Exception:
-        pass
+        except Exception:
+            pass
+    
     merged = filter_and_sort(merged)
     return jsonify(merged)
 
@@ -267,21 +277,21 @@ def admin_page():
 @app.post("/admin/settings")
 @admin_login_required
 def update_settings():
-    timezone = request.form.get("timezone", "").strip()
-    weather_lat = request.form.get("weather_lat", "").strip()
-    weather_lon = request.form.get("weather_lon", "").strip()
-    weather_location_name = request.form.get("weather_location_name", "").strip()
+    settings_to_update = [
+        ('timezone', request.form.get("timezone", "").strip()),
+        ('weather_lat', request.form.get("weather_lat", "").strip()),
+        ('weather_lon', request.form.get("weather_lon", "").strip()),
+        ('weather_location_name', request.form.get("weather_location_name", "").strip()),
+        ('calendar_personal_url', request.form.get("calendar_personal_url", "").strip()),
+        ('calendar_personal_name', request.form.get("calendar_personal_name", "").strip()),
+        ('calendar_holidays_url', request.form.get("calendar_holidays_url", "").strip()),
+        ('calendar_holidays_name', request.form.get("calendar_holidays_name", "").strip()),
+    ]
     
     conn = get_db()
     cur = conn.cursor()
-    if timezone:
-        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('timezone', timezone, timezone))
-    if weather_lat:
-        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_lat', weather_lat, weather_lat))
-    if weather_lon:
-        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_lon', weather_lon, weather_lon))
-    if weather_location_name:
-        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_location_name', weather_location_name, weather_location_name))
+    for key, value in settings_to_update:
+        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', (key, value, value))
     conn.commit()
     cur.close()
     conn.close()

@@ -78,6 +78,7 @@ For 24/7 display on a Raspberry Pi:
 
 ## Recent Changes
 
+- 2025-12-28: Added calendar feed configuration to Settings (two iCal URLs with custom names)
 - 2025-12-28: Added Settings panel in admin to configure timezone and weather location
 - 2025-12-28: Dashboard now dynamically loads settings from database on startup
 - 2025-12-28: Added custom task management system with PostgreSQL storage

@@ -281,6 +281,32 @@ h1{font-size:24px;font-weight:600;}
   cursor:pointer;
 }
 .settings-form button:hover{opacity:.9;}
+.settings-subsection{
+  width:100%;
+  margin-bottom:16px;
+}
+.settings-subsection h3{
+  font-size:13px;
+  opacity:.5;
+  margin-bottom:12px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.settings-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.calendar-feed{
+  display:flex;
+  gap:12px;
+  margin-bottom:12px;
+  width:100%;
+}
+.calendar-feed .settings-group input{
+  min-width:100px;
+  width:100%;
+}
 </style>
 </head>
 <body>
@@ -416,32 +442,58 @@ h1{font-size:24px;font-weight:600;}
 <div class="settings-section">
   <h2>Settings</h2>
   <form class="settings-form" method="POST" action="{{ url_for('update_settings') }}">
-    <div class="settings-group">
-      <label>Timezone</label>
-      <select name="timezone">
-        <option value="Asia/Tokyo" {% if settings.get('timezone') == 'Asia/Tokyo' %}selected{% endif %}>Asia/Tokyo (JST)</option>
-        <option value="America/New_York" {% if settings.get('timezone') == 'America/New_York' %}selected{% endif %}>America/New_York (EST)</option>
-        <option value="America/Chicago" {% if settings.get('timezone') == 'America/Chicago' %}selected{% endif %}>America/Chicago (CST)</option>
-        <option value="America/Denver" {% if settings.get('timezone') == 'America/Denver' %}selected{% endif %}>America/Denver (MST)</option>
-        <option value="America/Los_Angeles" {% if settings.get('timezone') == 'America/Los_Angeles' %}selected{% endif %}>America/Los_Angeles (PST)</option>
-        <option value="Europe/London" {% if settings.get('timezone') == 'Europe/London' %}selected{% endif %}>Europe/London (GMT)</option>
-        <option value="Europe/Berlin" {% if settings.get('timezone') == 'Europe/Berlin' %}selected{% endif %}>Europe/Berlin (CET)</option>
-        <option value="Pacific/Honolulu" {% if settings.get('timezone') == 'Pacific/Honolulu' %}selected{% endif %}>Pacific/Honolulu (HST)</option>
-        <option value="Pacific/Guam" {% if settings.get('timezone') == 'Pacific/Guam' %}selected{% endif %}>Pacific/Guam (ChST)</option>
-      </select>
-    </div>
-    <div class="settings-group">
-      <label>Weather Location Name</label>
-      <input type="text" name="weather_location_name" value="{{ settings.get('weather_location_name', 'Kadena, Okinawa') }}" placeholder="City, Region">
-    </div>
-    <div class="settings-row">
-      <div class="settings-group">
-        <label>Latitude</label>
-        <input type="text" name="weather_lat" value="{{ settings.get('weather_lat', '26.3556') }}" placeholder="26.3556">
+    <div class="settings-subsection">
+      <h3>Time & Weather</h3>
+      <div class="settings-grid">
+        <div class="settings-group">
+          <label>Timezone</label>
+          <select name="timezone">
+            <option value="Asia/Tokyo" {% if settings.get('timezone') == 'Asia/Tokyo' %}selected{% endif %}>Asia/Tokyo (JST)</option>
+            <option value="America/New_York" {% if settings.get('timezone') == 'America/New_York' %}selected{% endif %}>America/New_York (EST)</option>
+            <option value="America/Chicago" {% if settings.get('timezone') == 'America/Chicago' %}selected{% endif %}>America/Chicago (CST)</option>
+            <option value="America/Denver" {% if settings.get('timezone') == 'America/Denver' %}selected{% endif %}>America/Denver (MST)</option>
+            <option value="America/Los_Angeles" {% if settings.get('timezone') == 'America/Los_Angeles' %}selected{% endif %}>America/Los_Angeles (PST)</option>
+            <option value="Europe/London" {% if settings.get('timezone') == 'Europe/London' %}selected{% endif %}>Europe/London (GMT)</option>
+            <option value="Europe/Berlin" {% if settings.get('timezone') == 'Europe/Berlin' %}selected{% endif %}>Europe/Berlin (CET)</option>
+            <option value="Pacific/Honolulu" {% if settings.get('timezone') == 'Pacific/Honolulu' %}selected{% endif %}>Pacific/Honolulu (HST)</option>
+            <option value="Pacific/Guam" {% if settings.get('timezone') == 'Pacific/Guam' %}selected{% endif %}>Pacific/Guam (ChST)</option>
+          </select>
+        </div>
+        <div class="settings-group">
+          <label>Weather Location Name</label>
+          <input type="text" name="weather_location_name" value="{{ settings.get('weather_location_name', 'Kadena, Okinawa') }}" placeholder="City, Region">
+        </div>
+        <div class="settings-group">
+          <label>Latitude</label>
+          <input type="text" name="weather_lat" value="{{ settings.get('weather_lat', '26.3556') }}" placeholder="26.3556">
+        </div>
+        <div class="settings-group">
+          <label>Longitude</label>
+          <input type="text" name="weather_lon" value="{{ settings.get('weather_lon', '127.767') }}" placeholder="127.767">
+        </div>
       </div>
-      <div class="settings-group">
-        <label>Longitude</label>
-        <input type="text" name="weather_lon" value="{{ settings.get('weather_lon', '127.767') }}" placeholder="127.767">
+    </div>
+    <div class="settings-subsection">
+      <h3>Calendar Feeds</h3>
+      <div class="calendar-feed">
+        <div class="settings-group" style="flex:0 0 150px;">
+          <label>Calendar 1 Name</label>
+          <input type="text" name="calendar_personal_name" value="{{ settings.get('calendar_personal_name', 'Personal') }}" placeholder="Personal">
+        </div>
+        <div class="settings-group" style="flex:1;">
+          <label>iCal URL</label>
+          <input type="text" name="calendar_personal_url" value="{{ settings.get('calendar_personal_url', '') }}" placeholder="https://... or webcal://...">
+        </div>
+      </div>
+      <div class="calendar-feed">
+        <div class="settings-group" style="flex:0 0 150px;">
+          <label>Calendar 2 Name</label>
+          <input type="text" name="calendar_holidays_name" value="{{ settings.get('calendar_holidays_name', 'US Holidays') }}" placeholder="Holidays">
+        </div>
+        <div class="settings-group" style="flex:1;">
+          <label>iCal URL</label>
+          <input type="text" name="calendar_holidays_url" value="{{ settings.get('calendar_holidays_url', '') }}" placeholder="https://... or webcal://...">
+        </div>
       </div>
     </div>
     <button type="submit">Save Settings</button>
