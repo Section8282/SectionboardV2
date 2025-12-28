@@ -256,14 +256,15 @@ body{
   border-left-color: rgba(255,215,0,.85);
 }
 .yenRateContainer{
-  position:fixed;
-  bottom:20px;
-  left:20px;
-  background:rgba(0,0,0,.3);
-  padding:8px 12px;
-  border-radius:6px;
+  background:rgba(0,0,0,.22);
+  padding:14px 20px;
+  border-radius:14px;
   border:1px solid rgba(255,255,255,.1);
   text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  backdrop-filter:blur(8px);
 }
 .yenRateLabel{
   font-size:12px;
@@ -489,6 +490,11 @@ body{
           </div>
         </div>
       </div>
+
+      <div class="yenRateContainer">
+        <div class="yenRateLabel">Today's Yen Rate</div>
+        <div class="yenRate" id="yenRate">¥--</div>
+      </div>
     </div>
 
     <div class="cal">
@@ -520,11 +526,6 @@ body{
       </div>
     </div>
   </div>
-</div>
-
-<div class="yenRateContainer">
-  <div class="yenRateLabel">Today's Yen Rate</div>
-  <div class="yenRate" id="yenRate">¥--</div>
 </div>
 
 <script>
