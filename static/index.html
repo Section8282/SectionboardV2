@@ -939,13 +939,13 @@ function sortTasksByUrgency(tasks){
   });
 }
 
-async function completeTask(taskId, btn){
-  btn.parentElement.parentElement.classList.add('completing');
+async function completeTask(taskId, item){
+  item.classList.add('completing');
   try {
     await fetch(`/api/tasks/${taskId}/complete`, {method:'POST'});
     loadTasks();
   } catch(e) {
-    btn.parentElement.parentElement.classList.remove('completing');
+    item.classList.remove('completing');
   }
 }
 
@@ -970,6 +970,8 @@ function renderTaskersList(tasks){
     const item = document.createElement("div");
     const dueStatus = task.due ? getDueStatus(task.due.date) : null;
     item.className = `todoItem priority${task.priority}${dueStatus ? ' due-' + dueStatus : ''}`;
+    item.style.cursor = "pointer";
+    item.onclick = () => completeTask(task.id, item);
     
     const header = document.createElement("div");
     header.className = "todoItemHeader";
@@ -1001,11 +1003,6 @@ function renderTaskersList(tasks){
     }
     if(parts.length) meta.innerHTML = parts.join(' • ');
     if(parts.length) item.appendChild(meta);
-    
-    const checkbox = document.createElement("div");
-    checkbox.className = "taskCheckbox";
-    checkbox.onclick = () => completeTask(task.id, checkbox);
-    header.insertBefore(checkbox, header.firstChild);
     
     container.appendChild(item);
   });
