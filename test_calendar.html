@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<style>
+.wrap{height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:34px;background:#05070b;color:white}
+.left{background:rgba(255,255,255,.1);padding:20px}
+.right{background:rgba(0,0,0,.5);padding:20px}
+.cal{height:100%;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;display:grid;grid-template-rows:auto 1fr;gap:10px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;font-size:12px;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:10px;height:100%}
+.day{border-top:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.day.today{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">Left Side - Time & Weather</div>
+  <div class="right">
+    <div class="cal">
+      <div class="dow">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="grid" id="calGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+console.log("Test page loaded");
+const grid=document.getElementById("calGrid");
+console.log("Grid element:", grid);
+
+if(grid) {
+  for(let i=0;i<42;i++){
+    const cell=document.createElement("div");
+    cell.className="day"+(i===15?" today":"");
+    cell.innerHTML=`<div style="padding:8px;font-size:12px;">Day ${i}</div>`;
+    grid.appendChild(cell);
+  }
+  console.log("Calendar populated with 42 days");
+} else {
+  console.error("Grid element not found");
+}
+</script>
+</body>
+</html>

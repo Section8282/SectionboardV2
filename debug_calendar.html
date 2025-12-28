@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+html,body{height:100%;margin:0}
+body{font-family:system-ui;color:white;background:#05070b}
+.wrap{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:34px;box-sizing:border-box}
+.left{background:rgba(255,255,255,.1);padding:20px}
+.right{background:rgba(0,0,0,.5);padding:20px;display:flex;flex-direction:column;height:100%}
+.cal{height:100%;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;display:grid;grid-template-rows:auto 1fr;gap:10px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;font-size:12px;padding:0 6px;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:10px;height:100%}
+.day{border-top:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.day.today{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.dayHead{display:flex;gap:8px;padding:8px 10px 0 10px;align-items:baseline}
+.dayNum{font-size:12px}
+.events{padding:4px 6px 10px 6px;min-height:0;overflow:hidden;flex:1 1 auto}
+.event{margin:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.14);border-left:3px solid rgba(255,255,255,.55);font-size:12px;line-height:1.15}
+.eventTitle{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">Left Side - Time & Weather<br>Calendar should appear on the right →</div>
+  <div class="right">
+    <div class="cal">
+      <div class="dow">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="grid" id="calGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+console.log("Test page: Loading calendar...");
+
+async function loadEvents(){
+  try {
+    const evs = await fetch("http://127.0.0.1:5055/api/events").then(r=>r.json());
+    console.log("Loaded", evs.length, "events");
+    
+    const map=new Map();
+    evs.forEach(e=>{
+      const k = e.start ? e.start.slice(0,10) : null;
+      if(!k) return;
+      if(!map.has(k)) map.set(k,[]);
+      map.get(k).push(e);
+    });
+
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0,10);
+    const startOfWeek = new Date(now);
+    const day = startOfWeek.getDay();
+    startOfWeek.setDate(now.getDate() - day);
+
+    const grid=document.getElementById("calGrid");
+    if (!grid) {
+      console.error("Calendar grid not found!");
+      return;
+    }
+    grid.innerHTML="";
+
+    for(let i=0;i<42;i++){
+      const d = new Date(startOfWeek);
+      d.setDate(startOfWeek.getDate() + i);
+      const cellKey = d.toISOString().slice(0,10);
+
+      const cell=document.createElement("div");
+      cell.className="day"+(cellKey===todayKey?" today":"");
+
+      const head=document.createElement("div");
+      head.className="dayHead";
+      const dayNum=document.createElement("div");
+      dayNum.className="dayNum";
+      dayNum.textContent = d.getDate();
+      head.appendChild(dayNum);
+
+      const eventsWrap=document.createElement("div");
+      eventsWrap.className="events";
+      const items = (map.get(cellKey)||[]).slice(0,2);
+      
+      items.forEach(e=>{
+        const ev=document.createElement("div");
+        ev.className="event";
+        const title=document.createElement("div");
+        title.className="eventTitle";
+        title.textContent = e.title || "Event";
+        ev.appendChild(title);
+        eventsWrap.appendChild(ev);
+      });
+
+      cell.appendChild(head);
+      cell.appendChild(eventsWrap);
+      grid.appendChild(cell);
+    }
+    console.log("Calendar rendered successfully");
+  } catch (err) {
+    console.error("Error loading calendar:", err);
+  }
+}
+
+loadEvents();
+</script>
+</body>
+</html>
