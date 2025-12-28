@@ -320,6 +320,33 @@ body{
 .todoItem.due-overdue{
   background:rgba(255,107,107,.12);
 }
+.todoItemHeader{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.priority-badge{
+  display:inline-block;
+  padding:2px 6px;
+  border-radius:3px;
+  font-weight:600;
+  font-size:9px;
+  letter-spacing:0.3px;
+  text-transform:uppercase;
+}
+.priority-badge.priority-1{
+  background:rgba(255,107,107,.25);
+  color:#ff6b6b;
+}
+.priority-badge.priority-2{
+  background:rgba(255,169,77,.25);
+  color:#ffa94d;
+}
+.priority-badge.priority-3{
+  background:rgba(105,219,124,.25);
+  color:#69db7c;
+}
 .inboundCard{
   background:rgba(255,255,255,.08);
   border-radius:8px;
@@ -775,20 +802,52 @@ function getDueStatus(dueDate){
   return null;
 }
 
+function getPriorityLabel(priority){
+  const labels = {1:'Urgent',2:'High',3:'Medium',4:'Normal'};
+  return labels[priority] || 'Normal';
+}
+
+function sortTasksByUrgency(tasks){
+  const today = ymdInTokyo(new Date());
+  return [...tasks].sort((a,b) => {
+    const aDate = a.due?.date || '9999-99-99';
+    const bDate = b.due?.date || '9999-99-99';
+    const aOverdue = aDate < today ? 0 : (aDate === today ? 1 : 2);
+    const bOverdue = bDate < today ? 0 : (bDate === today ? 1 : 2);
+    if(aOverdue !== bOverdue) return aOverdue - bOverdue;
+    if(a.priority !== b.priority) return a.priority - b.priority;
+    return aDate.localeCompare(bDate);
+  });
+}
+
 function renderTaskersList(tasks){
   const container = document.getElementById("taskersList");
   if(!container) return;
   container.innerHTML = "";
   
-  tasks.slice(0, 10).forEach(task => {
+  const sorted = sortTasksByUrgency(tasks);
+  
+  sorted.slice(0, 10).forEach(task => {
     const item = document.createElement("div");
     const dueStatus = task.due ? getDueStatus(task.due.date) : null;
     item.className = `todoItem priority${task.priority}${dueStatus ? ' due-' + dueStatus : ''}`;
     
-    const content = document.createElement("div");
+    const header = document.createElement("div");
+    header.className = "todoItemHeader";
+    
+    const content = document.createElement("span");
     content.className = "todoItemContent";
     content.textContent = task.content;
-    item.appendChild(content);
+    header.appendChild(content);
+    
+    if(task.priority <= 3){
+      const priBadge = document.createElement("span");
+      priBadge.className = `priority-badge priority-${task.priority}`;
+      priBadge.textContent = getPriorityLabel(task.priority);
+      header.appendChild(priBadge);
+    }
+    
+    item.appendChild(header);
     
     const meta = document.createElement("div");
     meta.className = "todoItemDue";
