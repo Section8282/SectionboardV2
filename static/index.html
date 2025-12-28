@@ -36,15 +36,15 @@ body{
 
 .weatherSection{display:flex;flex-direction:column;gap:12px}
 .weatherCard{
-  background:rgba(30,30,35,.65);
+  background:rgba(0,0,0,.22);
   border:1px solid rgba(255,255,255,.1);
-  border-radius:16px;
-  padding:12px 24px 20px;
-  backdrop-filter:blur(12px);
+  border-radius:14px;
+  padding:14px 20px 18px;
+  backdrop-filter:blur(8px);
   display:flex;
   flex-direction:column;
   align-items:stretch;
-  gap:12px;
+  gap:10px;
 }
 .weatherLocation{
   font-size:12px;
@@ -90,25 +90,24 @@ body{
 }
 .weatherDivider{
   width:1px;
-  height:80px;
-  background:rgba(255,255,255,.2);
-  margin:0 24px;
+  align-self:stretch;
+  background:rgba(255,255,255,.15);
+  margin:0 20px;
 }
 .forecast{
   display:flex;
   gap:0;
-  align-items:stretch;
+  align-items:center;
 }
 .forecastDay{
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:4px;
-  padding:0 14px;
-  border-left:1px solid rgba(255,255,255,.15);
+  padding:0 16px;
 }
 .forecastDay:first-child{
-  border-left:none;
+  padding-left:0;
 }
 .forecastDayName{
   font-size:11px;
