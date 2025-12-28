@@ -26,12 +26,13 @@ body{
 }
 
 .left{display:flex;flex-direction:column;gap:18px;align-content:start}
+.twoColGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .right{display:flex;flex-direction:column;height:100%}
 
 .time{font-size:72px;font-weight:700;line-height:1}
 .date{font-size:18px;opacity:.92;text-align:center}
 
-.dateTimeWeather{display:flex;align-items:stretch;gap:16px}
+.dateTimeWeather{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .dateTime{
   flex:1;
   display:flex;
@@ -46,7 +47,6 @@ body{
   backdrop-filter:blur(8px);
 }
 
-.weatherSection{flex:1;display:flex;flex-direction:column;gap:12px}
 .weatherCard{
   flex:1;
   background:rgba(0,0,0,.22);
@@ -158,9 +158,9 @@ body{
   border-radius:1px;
 }
 .clocksRow{
-  display:flex;
+  display:grid;
+  grid-template-columns:1fr 1fr;
   gap:16px;
-  align-items:stretch;
 }
 .worldClocks{
   flex:1;
@@ -301,7 +301,8 @@ body{
   color:rgba(255,255,255,.9);
 }
 .todoLists{
-  display:flex;
+  display:grid;
+  grid-template-columns:1fr 1fr;
   gap:16px;
   flex:1;
   min-height:0;
@@ -498,17 +499,15 @@ body{
       </div>
 
 
-      <div class="weatherSection">
-        <div class="weatherCard">
-          <div class="weatherLocation">Kadena, Okinawa</div>
-          <div class="weatherContent">
-            <div class="weatherCurrent">
-              <div class="weatherTemp" id="temp">--°</div>
-              <div class="weatherIcon" id="weatherIcon"></div>
-            </div>
-            <div class="weatherDivider"></div>
-            <div class="forecast" id="forecast"></div>
+      <div class="weatherCard">
+        <div class="weatherLocation">Kadena, Okinawa</div>
+        <div class="weatherContent">
+          <div class="weatherCurrent">
+            <div class="weatherTemp" id="temp">--°</div>
+            <div class="weatherIcon" id="weatherIcon"></div>
           </div>
+          <div class="weatherDivider"></div>
+          <div class="forecast" id="forecast"></div>
         </div>
       </div>
     </div>
