@@ -143,6 +143,28 @@ body{
   background:linear-gradient(to bottom, transparent, rgba(255,255,255,.3), transparent);
   border-radius:1px;
 }
+.worldClocks{
+  display:flex;
+  gap:16px;
+  padding:6px 0;
+}
+.worldClock{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+}
+.worldClockTime{
+  font-size:14px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.worldClockLabel{
+  font-size:9px;
+  opacity:.5;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+}
 
 .cal{
   height:100%;
@@ -460,6 +482,13 @@ body{
       </div>
     </div>
 
+    <div class="worldClocks" id="worldClocks">
+      <div class="worldClock"><div class="worldClockTime" id="clock-zulu">--:--</div><div class="worldClockLabel">Zulu</div></div>
+      <div class="worldClock"><div class="worldClockTime" id="clock-offutt">--:--</div><div class="worldClockLabel">Offutt</div></div>
+      <div class="worldClock"><div class="worldClockTime" id="clock-mildenhall">--:--</div><div class="worldClockLabel">Mildenhall</div></div>
+      <div class="worldClock"><div class="worldClockTime" id="clock-alaska">--:--</div><div class="worldClockLabel">Alaska</div></div>
+    </div>
+
     <div class="todoLists">
       <div class="todoPanel">
         <div class="todoPanelHeader">Taskers</div>
@@ -559,6 +588,17 @@ function tick(){
 
   document.getElementById("date").textContent = n.toLocaleDateString("en-US",{
     weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:TZ
+  });
+
+  const worldClocks = [
+    {id: "clock-zulu", tz: "UTC"},
+    {id: "clock-offutt", tz: "America/Chicago"},
+    {id: "clock-mildenhall", tz: "Europe/London"},
+    {id: "clock-alaska", tz: "America/Anchorage"}
+  ];
+  worldClocks.forEach(c => {
+    const el = document.getElementById(c.id);
+    if (el) el.textContent = n.toLocaleTimeString("en-US", {timeZone: c.tz, hour: "2-digit", minute: "2-digit", hour12: false});
   });
 }
 
