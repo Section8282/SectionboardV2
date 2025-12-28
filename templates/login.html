@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PiDash Admin Login</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+}
+.login-box{
+  background:rgba(255,255,255,.08);
+  padding:40px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.1);
+  width:100%;
+  max-width:360px;
+  backdrop-filter:blur(10px);
+}
+h1{
+  font-size:24px;
+  margin-bottom:8px;
+  font-weight:600;
+}
+.subtitle{
+  opacity:.6;
+  font-size:14px;
+  margin-bottom:24px;
+}
+.error{
+  background:rgba(255,100,100,.2);
+  border:1px solid rgba(255,100,100,.4);
+  padding:10px 14px;
+  border-radius:8px;
+  margin-bottom:16px;
+  font-size:14px;
+}
+label{
+  display:block;
+  font-size:13px;
+  opacity:.7;
+  margin-bottom:6px;
+}
+input[type="password"]{
+  width:100%;
+  padding:12px 14px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(0,0,0,.3);
+  color:#fff;
+  font-size:16px;
+  margin-bottom:20px;
+}
+input[type="password"]:focus{
+  outline:none;
+  border-color:rgba(100,150,255,.5);
+}
+button{
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:none;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(102,126,234,.4);
+}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <h1>PiDash Admin</h1>
+  <p class="subtitle">Enter password to manage tasks</p>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="POST">
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" placeholder="Enter admin password" autofocus required>
+    <button type="submit">Sign In</button>
+  </form>
+</div>
+</body>
+</html>

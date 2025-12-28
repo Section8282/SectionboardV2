@@ -617,38 +617,18 @@ async function loadYenRate(){
   }
 }
 
-async function loadTodoist(){
+async function loadTasks(){
   try{
-    const [tasksRes, projectsRes] = await Promise.all([
-      fetch("/api/todoist/tasks"),
-      fetch("/api/todoist/projects")
-    ]);
-    
-    if(!tasksRes.ok || !projectsRes.ok) {
-      console.log("Todoist not connected");
+    const res = await fetch("/api/tasks");
+    if(!res.ok) {
+      console.log("Tasks API error");
       return;
     }
-    
-    const tasks = await tasksRes.json();
-    const projects = await projectsRes.json();
-    
-    const projectMap = {};
-    projects.forEach(p => projectMap[p.id] = p.name.toLowerCase());
-    
-    const inboundsTasks = tasks.filter(t => {
-      const projName = projectMap[t.project_id] || "";
-      return projName.includes("inbound");
-    });
-    
-    const inboxTasks = tasks.filter(t => {
-      const projName = projectMap[t.project_id] || "";
-      return projName === "inbox" || projName.includes("inbox");
-    });
-    
-    renderTodoList("inboundsList", inboundsTasks);
-    renderTodoList("inboxList", inboxTasks);
+    const data = await res.json();
+    renderTodoList("inboundsList", data.inbounds || []);
+    renderTodoList("inboxList", data.inbox || []);
   }catch(e){
-    console.log("Todoist error:", e);
+    console.log("Tasks error:", e);
   }
 }
 
@@ -694,8 +674,8 @@ setInterval(loadEvents,300000);
 loadYenRate();
 setInterval(loadYenRate,300000);
 
-loadTodoist();
-setInterval(loadTodoist,60000);
+loadTasks();
+setInterval(loadTasks,60000);
 </script>
 </body>
 </html>
