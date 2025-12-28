@@ -34,7 +34,8 @@ app = Flask(__name__, template_folder=TEMPLATES_DIR)
 app.secret_key = os.environ.get("SESSION_SECRET", os.urandom(24).hex())
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")  # Full password for remote access
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "8282")  # 4-digit PIN for local access
 
 PUBLIC_ICAL_URL = os.environ.get("PUBLIC_ICAL_URL", "")
 US_HOLIDAYS_ICAL_URL = "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics"
@@ -282,15 +283,23 @@ def admin_login():
     error = None
     client_ip = get_real_client_ip(request)
     is_local = is_local_network(client_ip)
-    if not ADMIN_PASSWORD:
+    
+    # Check if credentials are configured
+    if is_local and not ADMIN_PIN:
+        error = "Admin PIN not configured."
+        return render_template("login.html", error=error, disabled=True, is_local=is_local)
+    if not is_local and not ADMIN_PASSWORD:
         error = "Admin password not configured. Set ADMIN_PASSWORD environment variable."
         return render_template("login.html", error=error, disabled=True, is_local=is_local)
+    
     if request.method == "POST":
-        password = request.form.get("password", "")
-        if password == ADMIN_PASSWORD:
+        submitted = request.form.get("password", "")
+        # Check against PIN for local, password for remote
+        expected = ADMIN_PIN if is_local else ADMIN_PASSWORD
+        if submitted == expected:
             session['admin_logged_in'] = True
             return redirect(url_for('admin_page'))
-        error = "Incorrect password"
+        error = "Incorrect PIN" if is_local else "Incorrect password"
     return render_template("login.html", error=error, is_local=is_local)
 
 @app.get("/admin/logout")
