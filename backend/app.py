@@ -189,7 +189,7 @@ def get_tasks():
         SELECT id, title, notes, due_date, priority, recurrence
         FROM tasks 
         WHERE list_name = 'inbox' AND is_completed = FALSE
-        ORDER BY sort_index, created_at
+        ORDER BY priority ASC, due_date ASC NULLS LAST, created_at
     ''')
     tasker_rows = cur.fetchall()
     cur.close()
@@ -245,7 +245,7 @@ def admin_page():
     cur = conn.cursor(cursor_factory=RealDictCursor)
     cur.execute('SELECT * FROM inbounds WHERE is_arrived = FALSE ORDER BY arrival_date')
     inbounds = cur.fetchall()
-    cur.execute('SELECT * FROM tasks WHERE list_name = %s AND is_completed = FALSE ORDER BY sort_index, created_at', ('inbox',))
+    cur.execute('SELECT * FROM tasks WHERE list_name = %s AND is_completed = FALSE ORDER BY priority ASC, due_date ASC NULLS LAST, created_at', ('inbox',))
     taskers = cur.fetchall()
     cur.close()
     conn.close()
