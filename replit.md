@@ -1,16 +1,17 @@
 # PiDash
 
-A Flask-based dashboard application that displays calendar events, weather information, and currency exchange rates. Designed as a single-page application with a Python backend and embedded HTML/CSS/JavaScript frontend.
+A Flask-based dashboard application designed for 24/7 display on a Raspberry Pi. Shows time, weather (Kadena, Okinawa), calendar events, custom task lists, and USD/JPY exchange rate.
 
 ## Overview
 
-- **Purpose**: Personal dashboard showing time, weather (for Okinawa/Kadena), calendar events, and USD/JPY exchange rate
-- **Current State**: Fully functional, running on port 5000
+- **Purpose**: Personal dashboard for continuous display showing time, weather, calendar events, tasks (Inbounds/Inbox), and exchange rate
+- **Current State**: Fully functional with custom task management system
 
 ## Tech Stack
 
-- **Backend**: Flask 3.x (Python 3.11)
+- **Backend**: Flask 3.x (Python 3.11), PostgreSQL database
 - **Frontend**: Vanilla JavaScript (ES6+), embedded in HTML
+- **Database**: PostgreSQL (Replit managed)
 - **Calendar parsing**: icalendar
 - **HTTP client**: requests
 
@@ -18,10 +19,13 @@ A Flask-based dashboard application that displays calendar events, weather infor
 
 ```
 backend/
-  app.py          # Flask API server
+  app.py          # Flask API server with task management
 static/
-  index.html      # Single-page app with embedded CSS/JS
+  index.html      # Dashboard single-page app
   wallpaper.jpg   # Background image
+templates/
+  login.html      # Admin login page
+  admin.html      # Task management interface
 ```
 
 ## Running the Application
@@ -34,28 +38,44 @@ Server runs on http://0.0.0.0:5000
 
 ## API Endpoints
 
-- `GET /` - Serves index.html
+- `GET /` - Serves dashboard
 - `GET /wallpaper.jpg` - Background image
 - `GET /api/health` - Health check
 - `GET /api/events` - Returns merged calendar events (personal + US holidays)
-- `GET /api/calendar` - Returns current calendar URLs
-- `POST /api/calendar` - Updates calendar URLs (admin only)
-- `GET /api/todos` - Returns todo list
-- `POST /api/todos` - Adds todo (admin only)
-- `PUT /api/todos` - Toggles todo completion (admin only)
-- `DELETE /api/todos` - Deletes todo (admin only)
+- `GET /api/tasks` - Returns tasks for Inbounds and Inbox lists
+
+### Admin Routes (requires login)
+- `GET /admin/login` - Login page
+- `GET /admin` - Task management interface
+- `POST /admin/tasks` - Add new task
+- `POST /admin/tasks/<id>/complete` - Mark task complete
+- `POST /admin/tasks/<id>/delete` - Delete task
 
 ## Environment Variables
 
-- `PUBLIC_ICAL_URL` - (Optional) URL to public iCal calendar feed for personal events
+- `DATABASE_URL` - PostgreSQL connection string (auto-configured)
+- `ADMIN_PASSWORD` - **Required** - Password for admin task management
+- `PUBLIC_ICAL_URL` - (Optional) URL to iCal calendar feed
+- `SESSION_SECRET` - (Optional) Flask session secret
 
 ## Frontend Features
 
 - Real-time clock (Asia/Tokyo timezone)
-- Weather from Open-Meteo API (Kadena coordinates)
-- 6-week calendar grid with events
+- Weather from Open-Meteo API (Kadena coordinates: 26.3556, 127.767)
+- 6-week calendar grid with events from iCloud and US holidays
+- Two task panels: Inbounds and Inbox (managed via /admin)
 - USD/JPY exchange rate
+
+## Raspberry Pi Deployment
+
+For 24/7 display on a Raspberry Pi:
+1. Deploy this app to Replit (production)
+2. On the Pi, set up Chromium in kiosk mode pointing to the deployed URL
+3. Manage tasks remotely via the /admin interface from any device
 
 ## Recent Changes
 
+- 2025-12-28: Added custom task management system with PostgreSQL storage
+- 2025-12-28: Created admin interface for adding/completing/deleting tasks
+- 2025-12-28: Replaced Todoist integration with local database
 - 2025-12-28: Configured for Replit environment (port 5000, host 0.0.0.0)
