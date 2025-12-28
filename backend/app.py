@@ -4,6 +4,7 @@ import os
 import requests
 from icalendar import Calendar
 from functools import wraps
+import json
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "static"))
@@ -156,6 +157,75 @@ def update_calendar():
     elif calendar_type == "holidays":
         config["holidays_calendar"] = url
     return jsonify({"success": True})
+
+def get_todoist_token():
+    """Get Todoist access token from Replit connector"""
+    hostname = os.environ.get("REPLIT_CONNECTORS_HOSTNAME")
+    repl_identity = os.environ.get("REPL_IDENTITY")
+    web_repl_renewal = os.environ.get("WEB_REPL_RENEWAL")
+    
+    if repl_identity:
+        x_replit_token = f"repl {repl_identity}"
+    elif web_repl_renewal:
+        x_replit_token = f"depl {web_repl_renewal}"
+    else:
+        return None
+    
+    if not hostname:
+        return None
+    
+    try:
+        resp = requests.get(
+            f"https://{hostname}/api/v2/connection?include_secrets=true&connector_names=todoist",
+            headers={
+                "Accept": "application/json",
+                "X_REPLIT_TOKEN": x_replit_token
+            },
+            timeout=10
+        )
+        data = resp.json()
+        connection = data.get("items", [{}])[0]
+        settings = connection.get("settings", {})
+        token = settings.get("access_token") or settings.get("oauth", {}).get("credentials", {}).get("access_token")
+        return token
+    except Exception:
+        return None
+
+@app.get("/api/todoist/tasks")
+def get_todoist_tasks():
+    """Fetch tasks from Todoist"""
+    token = get_todoist_token()
+    if not token:
+        return jsonify({"error": "Todoist not connected"}), 401
+    
+    try:
+        resp = requests.get(
+            "https://api.todoist.com/rest/v2/tasks",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=10
+        )
+        tasks = resp.json()
+        return jsonify(tasks)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.get("/api/todoist/projects")
+def get_todoist_projects():
+    """Fetch projects from Todoist"""
+    token = get_todoist_token()
+    if not token:
+        return jsonify({"error": "Todoist not connected"}), 401
+    
+    try:
+        resp = requests.get(
+            "https://api.todoist.com/rest/v2/projects",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=10
+        )
+        projects = resp.json()
+        return jsonify(projects)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @app.get("/api/todos")
 def api_get_todos():

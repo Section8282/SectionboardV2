@@ -246,6 +246,58 @@ body{
   opacity:.9;
   color:rgba(255,255,255,.9);
 }
+.todoLists{
+  display:flex;
+  gap:16px;
+  flex:1;
+  min-height:0;
+}
+.todoPanel{
+  flex:1;
+  background:rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;
+  padding:14px;
+  backdrop-filter:blur(8px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.todoPanelHeader{
+  font-size:14px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  opacity:.7;
+  margin-bottom:12px;
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.todoItems{
+  flex:1;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.todoItem{
+  background:rgba(255,255,255,.08);
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:13px;
+  line-height:1.3;
+  border-left:3px solid rgba(255,255,255,.4);
+}
+.todoItem.priority1{border-left-color:#ff6b6b;}
+.todoItem.priority2{border-left-color:#ffa94d;}
+.todoItem.priority3{border-left-color:#69db7c;}
+.todoItem.priority4{border-left-color:rgba(255,255,255,.3);}
+.todoItemContent{font-weight:500;}
+.todoItemDue{
+  font-size:11px;
+  opacity:.6;
+  margin-top:4px;
+}
 </style>
 </head>
 
@@ -275,6 +327,17 @@ body{
             <div class="forecast" id="forecast"></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="todoLists">
+      <div class="todoPanel">
+        <div class="todoPanelHeader">Inbounds</div>
+        <div class="todoItems" id="inboundsList"></div>
+      </div>
+      <div class="todoPanel">
+        <div class="todoPanelHeader">Inbox</div>
+        <div class="todoItems" id="inboxList"></div>
       </div>
     </div>
   </div>
@@ -554,6 +617,71 @@ async function loadYenRate(){
   }
 }
 
+async function loadTodoist(){
+  try{
+    const [tasksRes, projectsRes] = await Promise.all([
+      fetch("/api/todoist/tasks"),
+      fetch("/api/todoist/projects")
+    ]);
+    
+    if(!tasksRes.ok || !projectsRes.ok) {
+      console.log("Todoist not connected");
+      return;
+    }
+    
+    const tasks = await tasksRes.json();
+    const projects = await projectsRes.json();
+    
+    const projectMap = {};
+    projects.forEach(p => projectMap[p.id] = p.name.toLowerCase());
+    
+    const inboundsTasks = tasks.filter(t => {
+      const projName = projectMap[t.project_id] || "";
+      return projName.includes("inbound");
+    });
+    
+    const inboxTasks = tasks.filter(t => {
+      const projName = projectMap[t.project_id] || "";
+      return projName === "inbox" || projName.includes("inbox");
+    });
+    
+    renderTodoList("inboundsList", inboundsTasks);
+    renderTodoList("inboxList", inboxTasks);
+  }catch(e){
+    console.log("Todoist error:", e);
+  }
+}
+
+function renderTodoList(elementId, tasks){
+  const container = document.getElementById(elementId);
+  if(!container) return;
+  
+  container.innerHTML = "";
+  
+  tasks.slice(0, 10).forEach(task => {
+    const item = document.createElement("div");
+    item.className = `todoItem priority${task.priority}`;
+    
+    const content = document.createElement("div");
+    content.className = "todoItemContent";
+    content.textContent = task.content;
+    item.appendChild(content);
+    
+    if(task.due){
+      const due = document.createElement("div");
+      due.className = "todoItemDue";
+      due.textContent = task.due.string || task.due.date;
+      item.appendChild(due);
+    }
+    
+    container.appendChild(item);
+  });
+  
+  if(tasks.length === 0){
+    container.innerHTML = '<div style="opacity:.5;font-size:12px;">No tasks</div>';
+  }
+}
+
 tick();
 setInterval(tick,1000);
 
@@ -565,6 +693,9 @@ setInterval(loadEvents,300000);
 
 loadYenRate();
 setInterval(loadYenRate,300000);
+
+loadTodoist();
+setInterval(loadTodoist,60000);
 </script>
 </body>
 </html>
