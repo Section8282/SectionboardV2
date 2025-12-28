@@ -989,7 +989,17 @@ function renderTaskersList(tasks){
     content.textContent = task.content;
     header.appendChild(content);
     
-    if(task.priority <= 3){
+    if(dueStatus === 'overdue') {
+      const dueBadge = document.createElement("span");
+      dueBadge.className = "due-badge overdue";
+      dueBadge.textContent = "OVERDUE";
+      header.appendChild(dueBadge);
+    } else if(dueStatus === 'today') {
+      const dueBadge = document.createElement("span");
+      dueBadge.className = "due-badge today";
+      dueBadge.textContent = "DUE TODAY";
+      header.appendChild(dueBadge);
+    } else if(task.priority <= 3){
       const priBadge = document.createElement("span");
       priBadge.className = `priority-badge priority-${task.priority}`;
       priBadge.textContent = getPriorityLabel(task.priority);
@@ -1002,11 +1012,7 @@ function renderTaskersList(tasks){
     meta.className = "todoItemDue";
     const parts = [];
     if(task.recurrence) parts.push(task.recurrence === 'weekly' ? 'Weekly' : 'Monthly');
-    if(dueStatus === 'overdue') {
-      parts.push('<span class="due-badge overdue">OVERDUE</span>');
-    } else if(dueStatus === 'today') {
-      parts.push('<span class="due-badge today">DUE TODAY</span>');
-    } else if(task.due) {
+    if(task.due && dueStatus !== 'overdue' && dueStatus !== 'today') {
       parts.push(task.due.date);
     }
     if(parts.length) meta.innerHTML = parts.join(' • ');
