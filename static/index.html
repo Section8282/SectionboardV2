@@ -324,6 +324,26 @@ body{
   opacity:.5;
   pointer-events:none;
 }
+.taskCheckbox{
+  width:18px;
+  height:18px;
+  border:2px solid rgba(255,255,255,.3);
+  border-radius:4px;
+  background:transparent;
+  cursor:pointer;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .15s;
+}
+.taskCheckbox:hover{
+  border-color:rgba(105,219,124,.6);
+  background:rgba(105,219,124,.1);
+}
+.taskCheckbox:active{
+  transform:scale(0.9);
+}
 .touchBtn{
   padding:4px 8px;
   border:none;
@@ -338,10 +358,6 @@ body{
 }
 .touchBtn:active{
   transform:scale(0.95);
-}
-.touchBtn.complete{
-  background:rgba(105,219,124,.25);
-  color:#69db7c;
 }
 .touchBtn.arrived{
   background:rgba(78,205,196,.25);
@@ -920,11 +936,10 @@ function renderTaskersList(tasks){
     if(parts.length) meta.innerHTML = parts.join(' • ');
     if(parts.length) item.appendChild(meta);
     
-    const completeBtn = document.createElement("button");
-    completeBtn.className = "touchBtn complete";
-    completeBtn.textContent = "Done";
-    completeBtn.onclick = () => completeTask(task.id, completeBtn);
-    header.appendChild(completeBtn);
+    const checkbox = document.createElement("div");
+    checkbox.className = "taskCheckbox";
+    checkbox.onclick = () => completeTask(task.id, checkbox);
+    header.insertBefore(checkbox, header.firstChild);
     
     container.appendChild(item);
   });
