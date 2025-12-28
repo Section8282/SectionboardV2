@@ -21,7 +21,7 @@ body{
   border-radius:16px;
   border:1px solid rgba(255,255,255,.1);
   width:100%;
-  max-width:320px;
+  max-width:340px;
   backdrop-filter:blur(10px);
   text-align:center;
 }
@@ -43,6 +43,35 @@ h1{
   margin-bottom:16px;
   font-size:14px;
 }
+.tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:24px;
+}
+.tab{
+  flex:1;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);
+  background:transparent;
+  color:rgba(255,255,255,.6);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .15s;
+}
+.tab.active{
+  background:rgba(255,255,255,.15);
+  color:#fff;
+  border-color:rgba(255,255,255,.4);
+}
+.tab:hover{
+  background:rgba(255,255,255,.1);
+}
+.login-mode{display:none;}
+.login-mode.active{display:block;}
+
+/* PIN Mode */
 .pin-display{
   display:flex;
   justify-content:center;
@@ -61,15 +90,11 @@ h1{
   background:rgba(255,255,255,.9);
   border-color:rgba(255,255,255,.9);
 }
-.pin-dot.error{
-  border-color:rgba(255,100,100,.8);
-  background:rgba(255,100,100,.6);
-}
 .keypad{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:12px;
-  margin-bottom:16px;
+  justify-items:center;
 }
 .key{
   width:64px;
@@ -92,10 +117,7 @@ h1{
   background:rgba(255,255,255,.15);
   border-color:rgba(255,255,255,.4);
 }
-.key.clear{
-  font-size:14px;
-  font-weight:600;
-}
+.key.clear{font-size:14px;font-weight:600;}
 .key.backspace svg{
   width:24px;
   height:24px;
@@ -103,47 +125,118 @@ h1{
   stroke-width:2;
   fill:none;
 }
-input[type="hidden"]{display:none;}
+
+/* Password Mode */
+.password-form label{
+  display:block;
+  font-size:13px;
+  opacity:.7;
+  margin-bottom:6px;
+  text-align:left;
+}
+.password-form input[type="password"]{
+  width:100%;
+  padding:12px 14px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(0,0,0,.3);
+  color:#fff;
+  font-size:16px;
+  margin-bottom:20px;
+}
+.password-form input[type="password"]:focus{
+  outline:none;
+  border-color:rgba(100,150,255,.5);
+}
+.password-form button{
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:none;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  color:#fff;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.password-form button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(102,126,234,.4);
+}
 </style>
 </head>
 <body>
 <div class="login-box">
   <h1>Section Chief Dashboard</h1>
-  <p class="subtitle">Enter 4-digit passcode</p>
+  <p class="subtitle">Sign in to manage tasks</p>
   {% if error %}
   <div class="error">{{ error }}</div>
   {% endif %}
   {% if not disabled %}
-  <form method="POST" id="pinForm">
-    <input type="hidden" name="password" id="password" value="">
-    <div class="pin-display">
-      <div class="pin-dot" id="dot0"></div>
-      <div class="pin-dot" id="dot1"></div>
-      <div class="pin-dot" id="dot2"></div>
-      <div class="pin-dot" id="dot3"></div>
-    </div>
-    <div class="keypad">
-      <button type="button" class="key" data-num="1">1</button>
-      <button type="button" class="key" data-num="2">2</button>
-      <button type="button" class="key" data-num="3">3</button>
-      <button type="button" class="key" data-num="4">4</button>
-      <button type="button" class="key" data-num="5">5</button>
-      <button type="button" class="key" data-num="6">6</button>
-      <button type="button" class="key" data-num="7">7</button>
-      <button type="button" class="key" data-num="8">8</button>
-      <button type="button" class="key" data-num="9">9</button>
-      <button type="button" class="key clear" id="clearBtn">C</button>
-      <button type="button" class="key" data-num="0">0</button>
-      <button type="button" class="key backspace" id="backBtn">
-        <svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-      </button>
-    </div>
-  </form>
+  <div class="tabs">
+    <button class="tab active" data-mode="pin">PIN</button>
+    <button class="tab" data-mode="password">Password</button>
+  </div>
+  
+  <!-- PIN Mode -->
+  <div class="login-mode active" id="pinMode">
+    <form method="POST" id="pinForm">
+      <input type="hidden" name="password" id="pinInput" value="">
+      <div class="pin-display">
+        <div class="pin-dot" id="dot0"></div>
+        <div class="pin-dot" id="dot1"></div>
+        <div class="pin-dot" id="dot2"></div>
+        <div class="pin-dot" id="dot3"></div>
+      </div>
+      <div class="keypad">
+        <button type="button" class="key" data-num="1">1</button>
+        <button type="button" class="key" data-num="2">2</button>
+        <button type="button" class="key" data-num="3">3</button>
+        <button type="button" class="key" data-num="4">4</button>
+        <button type="button" class="key" data-num="5">5</button>
+        <button type="button" class="key" data-num="6">6</button>
+        <button type="button" class="key" data-num="7">7</button>
+        <button type="button" class="key" data-num="8">8</button>
+        <button type="button" class="key" data-num="9">9</button>
+        <button type="button" class="key clear" id="clearBtn">C</button>
+        <button type="button" class="key" data-num="0">0</button>
+        <button type="button" class="key backspace" id="backBtn">
+          <svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+        </button>
+      </div>
+    </form>
+  </div>
+  
+  <!-- Password Mode -->
+  <div class="login-mode" id="passwordMode">
+    <form method="POST" class="password-form">
+      <label for="password">Password</label>
+      <input type="password" name="password" id="password" placeholder="Enter admin password" autocomplete="current-password">
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
   {% endif %}
 </div>
 <script>
-const form = document.getElementById('pinForm');
-const input = document.getElementById('password');
+// Tab switching
+const tabs = document.querySelectorAll('.tab');
+const modes = document.querySelectorAll('.login-mode');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    modes.forEach(m => m.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.mode + 'Mode').classList.add('active');
+    if(tab.dataset.mode === 'password'){
+      document.getElementById('password').focus();
+    }
+  });
+});
+
+// PIN pad
+const pinForm = document.getElementById('pinForm');
+const pinInput = document.getElementById('pinInput');
 const dots = [0,1,2,3].map(i => document.getElementById('dot'+i));
 let pin = '';
 
@@ -158,8 +251,8 @@ function addDigit(num){
     pin += num;
     updateDots();
     if(pin.length === 4){
-      input.value = pin;
-      setTimeout(() => form.submit(), 150);
+      pinInput.value = pin;
+      setTimeout(() => pinForm.submit(), 150);
     }
   }
 }
@@ -179,9 +272,12 @@ document.getElementById('backBtn').addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if(e.key >= '0' && e.key <= '9') addDigit(e.key);
-  else if(e.key === 'Backspace'){ pin = pin.slice(0,-1); updateDots(); }
-  else if(e.key === 'Escape'){ pin = ''; updateDots(); }
+  const pinModeActive = document.getElementById('pinMode').classList.contains('active');
+  if(pinModeActive){
+    if(e.key >= '0' && e.key <= '9') addDigit(e.key);
+    else if(e.key === 'Backspace'){ pin = pin.slice(0,-1); updateDots(); e.preventDefault(); }
+    else if(e.key === 'Escape'){ pin = ''; updateDots(); }
+  }
 });
 </script>
 </body>
