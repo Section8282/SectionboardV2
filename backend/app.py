@@ -163,7 +163,7 @@ def events():
     conn.close()
     cal_settings = {row['key']: row['value'] for row in rows}
     
-    personal_url = cal_settings.get("calendar_personal_url") or os.environ.get("PUBLIC_ICAL_URL", "")
+    personal_url = cal_settings.get("calendar_personal_url", "")
     if personal_url:
         try:
             user_cal = fetch_ical(personal_url)
