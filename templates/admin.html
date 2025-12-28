@@ -307,6 +307,33 @@ h1{font-size:24px;font-weight:600;}
   min-width:100px;
   width:100%;
 }
+.settings-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  padding-bottom:12px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  margin-bottom:0;
+}
+.settings-header h2{
+  margin:0;
+  border:none;
+  padding:0;
+}
+.settings-toggle{
+  font-size:24px;
+  font-weight:300;
+  opacity:.6;
+  transition:transform .2s;
+}
+.settings-form{
+  display:none;
+  padding-top:16px;
+}
+.settings-form.active{
+  display:flex;
+}
 </style>
 </head>
 <body>
@@ -440,8 +467,11 @@ h1{font-size:24px;font-weight:600;}
 </div>
 
 <div class="settings-section">
-  <h2>Settings</h2>
-  <form class="settings-form" method="POST" action="{{ url_for('update_settings') }}">
+  <div class="settings-header" onclick="toggleSettings()">
+    <h2>Settings</h2>
+    <span class="settings-toggle" id="settingsToggle">+</span>
+  </div>
+  <form class="settings-form" id="settingsForm" method="POST" action="{{ url_for('update_settings') }}">
     <div class="settings-subsection">
       <h3>Time & Weather</h3>
       <div class="settings-grid">
@@ -508,6 +538,12 @@ function toggleEdit(formId) {
   if (form) {
     form.classList.toggle('active');
   }
+}
+function toggleSettings() {
+  const form = document.getElementById('settingsForm');
+  const toggle = document.getElementById('settingsToggle');
+  form.classList.toggle('active');
+  toggle.textContent = form.classList.contains('active') ? '−' : '+';
 }
 </script>
 </body>
