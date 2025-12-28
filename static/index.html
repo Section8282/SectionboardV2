@@ -827,7 +827,7 @@ function renderTaskersList(tasks){
   
   const sorted = sortTasksByUrgency(tasks);
   
-  sorted.slice(0, 10).forEach(task => {
+  sorted.forEach(task => {
     const item = document.createElement("div");
     const dueStatus = task.due ? getDueStatus(task.due.date) : null;
     item.className = `todoItem priority${task.priority}${dueStatus ? ' due-' + dueStatus : ''}`;
