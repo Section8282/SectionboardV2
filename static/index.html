@@ -833,12 +833,6 @@ function renderInboundsList(inbounds){
       card.appendChild(details);
     }
     
-    const arrivedBtn = document.createElement("button");
-    arrivedBtn.className = "touchBtn arrived";
-    arrivedBtn.textContent = "Arrived";
-    arrivedBtn.onclick = () => markArrived(person.id, arrivedBtn);
-    header.appendChild(arrivedBtn);
-    
     container.appendChild(card);
   });
   
