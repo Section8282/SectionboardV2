@@ -1,4 +1,4 @@
-# PiDash
+# Section Chief Dashboard
 
 A Flask-based dashboard application designed for 24/7 display on a Raspberry Pi. Shows time, weather (Kadena, Okinawa), calendar events, custom task lists, and USD/JPY exchange rate.
 

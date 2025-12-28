@@ -16,10 +16,10 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "PiDash"
+args = "Section Chief Dashboard"
 
 [[workflows.workflow]]
-name = "PiDash"
+name = "Section Chief Dashboard"
 author = "agent"
 
 [[workflows.workflow.tasks]]
