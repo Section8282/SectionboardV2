@@ -154,10 +154,19 @@ body{
   background:linear-gradient(to bottom, transparent, rgba(255,255,255,.3), transparent);
   border-radius:1px;
 }
+.clocksRow{
+  display:flex;
+  gap:20px;
+  align-items:stretch;
+}
 .worldClocks{
   display:flex;
   gap:16px;
-  padding:6px 0;
+  padding:14px 20px;
+  background:rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;
+  backdrop-filter:blur(8px);
 }
 .worldClock{
   display:flex;
@@ -264,14 +273,15 @@ body{
   border-left-color: rgba(255,215,0,.85);
 }
 .yenRateContainer{
-  position:fixed;
-  bottom:20px;
-  left:20px;
-  background:rgba(0,0,0,.3);
-  padding:8px 12px;
-  border-radius:6px;
+  background:rgba(0,0,0,.22);
+  padding:14px 20px;
+  border-radius:14px;
   border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(8px);
   text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 .yenRateLabel{
   font-size:12px;
@@ -499,12 +509,18 @@ body{
       </div>
     </div>
 
-    <div class="worldClocks" id="worldClocks">
-      <div class="worldClock"><div class="worldClockTime" id="clock-kadena">----</div><div class="worldClockDate" id="date-kadena">--/--</div><div class="worldClockLabel">Kadena</div></div>
-      <div class="worldClock"><div class="worldClockTime" id="clock-offutt">----</div><div class="worldClockDate" id="date-offutt">--/--</div><div class="worldClockLabel">Offutt</div></div>
-      <div class="worldClock"><div class="worldClockTime" id="clock-mildenhall">----</div><div class="worldClockDate" id="date-mildenhall">--/--</div><div class="worldClockLabel">Mildenhall</div></div>
-      <div class="worldClock"><div class="worldClockTime" id="clock-alaska">----</div><div class="worldClockDate" id="date-alaska">--/--</div><div class="worldClockLabel">Alaska</div></div>
-      <div class="worldClock"><div class="worldClockTime" id="clock-zulu">----</div><div class="worldClockDate" id="date-zulu">--/--</div><div class="worldClockLabel">Zulu</div></div>
+    <div class="clocksRow">
+      <div class="worldClocks" id="worldClocks">
+        <div class="worldClock"><div class="worldClockTime" id="clock-kadena">----</div><div class="worldClockDate" id="date-kadena">--/--</div><div class="worldClockLabel">Kadena</div></div>
+        <div class="worldClock"><div class="worldClockTime" id="clock-offutt">----</div><div class="worldClockDate" id="date-offutt">--/--</div><div class="worldClockLabel">Offutt</div></div>
+        <div class="worldClock"><div class="worldClockTime" id="clock-mildenhall">----</div><div class="worldClockDate" id="date-mildenhall">--/--</div><div class="worldClockLabel">Mildenhall</div></div>
+        <div class="worldClock"><div class="worldClockTime" id="clock-alaska">----</div><div class="worldClockDate" id="date-alaska">--/--</div><div class="worldClockLabel">Alaska</div></div>
+        <div class="worldClock"><div class="worldClockTime" id="clock-zulu">----</div><div class="worldClockDate" id="date-zulu">--/--</div><div class="worldClockLabel">Zulu</div></div>
+      </div>
+      <div class="yenRateContainer">
+        <div class="yenRateLabel">Today's Yen Rate</div>
+        <div class="yenRate" id="yenRate">¥--</div>
+      </div>
     </div>
 
     <div class="todoLists">
@@ -528,11 +544,6 @@ body{
       <div class="grid" id="calGrid"></div>
     </div>
   </div>
-</div>
-
-<div class="yenRateContainer">
-  <div class="yenRateLabel">Today's Yen Rate</div>
-  <div class="yenRate" id="yenRate">¥--</div>
 </div>
 
 <script>
