@@ -1,0 +1,6 @@
+flask
+flask-login
+gunicorn
+icalendar
+requests
+psycopg2-binary
