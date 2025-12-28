@@ -320,6 +320,37 @@ body{
 .todoItem.due-overdue{
   background:rgba(255,107,107,.12);
 }
+.todoItem.completing{
+  opacity:.5;
+  pointer-events:none;
+}
+.touchActions{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+}
+.touchBtn{
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+  transition:transform .1s, opacity .1s;
+}
+.touchBtn:active{
+  transform:scale(0.95);
+}
+.touchBtn.complete{
+  background:rgba(105,219,124,.25);
+  color:#69db7c;
+}
+.touchBtn.arrived{
+  background:rgba(78,205,196,.25);
+  color:#4ecdc4;
+}
 .todoItemHeader{
   display:flex;
   align-items:center;
@@ -786,6 +817,15 @@ function renderInboundsList(inbounds){
       card.appendChild(details);
     }
     
+    const actions = document.createElement("div");
+    actions.className = "touchActions";
+    const arrivedBtn = document.createElement("button");
+    arrivedBtn.className = "touchBtn arrived";
+    arrivedBtn.textContent = "Arrived";
+    arrivedBtn.onclick = () => markArrived(person.id, arrivedBtn);
+    actions.appendChild(arrivedBtn);
+    card.appendChild(actions);
+    
     container.appendChild(card);
   });
   
@@ -818,6 +858,26 @@ function sortTasksByUrgency(tasks){
     if(a.priority !== b.priority) return a.priority - b.priority;
     return aDate.localeCompare(bDate);
   });
+}
+
+async function completeTask(taskId, btn){
+  btn.parentElement.parentElement.classList.add('completing');
+  try {
+    await fetch(`/api/tasks/${taskId}/complete`, {method:'POST'});
+    loadTasks();
+  } catch(e) {
+    btn.parentElement.parentElement.classList.remove('completing');
+  }
+}
+
+async function markArrived(inboundId, btn){
+  btn.parentElement.parentElement.classList.add('completing');
+  try {
+    await fetch(`/api/inbounds/${inboundId}/arrived`, {method:'POST'});
+    loadTasks();
+  } catch(e) {
+    btn.parentElement.parentElement.classList.remove('completing');
+  }
 }
 
 function renderTaskersList(tasks){
@@ -862,6 +922,15 @@ function renderTaskersList(tasks){
     }
     if(parts.length) meta.innerHTML = parts.join(' • ');
     if(parts.length) item.appendChild(meta);
+    
+    const actions = document.createElement("div");
+    actions.className = "touchActions";
+    const completeBtn = document.createElement("button");
+    completeBtn.className = "touchBtn complete";
+    completeBtn.textContent = "Done";
+    completeBtn.onclick = () => completeTask(task.id, completeBtn);
+    actions.appendChild(completeBtn);
+    item.appendChild(actions);
     
     container.appendChild(item);
   });

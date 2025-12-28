@@ -192,6 +192,26 @@ def get_settings():
     conn.close()
     return jsonify({row['key']: row['value'] for row in rows})
 
+@app.post("/api/tasks/<int:task_id>/complete")
+def api_complete_task(task_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('UPDATE tasks SET is_completed = TRUE, updated_at = CURRENT_TIMESTAMP WHERE id = %s', (task_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({"ok": True})
+
+@app.post("/api/inbounds/<int:inbound_id>/arrived")
+def api_mark_arrived(inbound_id):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute('UPDATE inbounds SET is_arrived = TRUE WHERE id = %s', (inbound_id,))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return jsonify({"ok": True})
+
 @app.get("/api/tasks")
 def get_tasks():
     conn = get_db()
