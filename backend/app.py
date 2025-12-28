@@ -16,7 +16,7 @@ app = Flask(__name__, template_folder=TEMPLATES_DIR)
 app.secret_key = os.environ.get("SESSION_SECRET", os.urandom(24).hex())
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "pidash2025")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
 
 PUBLIC_ICAL_URL = os.environ.get("PUBLIC_ICAL_URL", "")
 US_HOLIDAYS_ICAL_URL = "https://calendar.google.com/calendar/ical/en.usa%23holiday%40group.v.calendar.google.com/public/basic.ics"
@@ -191,6 +191,9 @@ def get_tasks():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     error = None
+    if not ADMIN_PASSWORD:
+        error = "Admin password not configured. Set ADMIN_PASSWORD environment variable."
+        return render_template("login.html", error=error, disabled=True)
     if request.method == "POST":
         password = request.form.get("password", "")
         if password == ADMIN_PASSWORD:
