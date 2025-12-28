@@ -370,8 +370,8 @@ body{
         <div class="todoItems" id="inboundsList"></div>
       </div>
       <div class="todoPanel">
-        <div class="todoPanelHeader">Inbox</div>
-        <div class="todoItems" id="inboxList"></div>
+        <div class="todoPanelHeader">Taskers</div>
+        <div class="todoItems" id="taskersList"></div>
       </div>
     </div>
   </div>
@@ -660,7 +660,7 @@ async function loadTasks(){
     }
     const data = await res.json();
     renderInboundsList(data.inbounds || []);
-    renderInboxList(data.inbox || []);
+    renderTaskersList(data.taskers || []);
   }catch(e){
     console.log("Tasks error:", e);
   }
@@ -723,8 +723,8 @@ function renderInboundsList(inbounds){
   }
 }
 
-function renderInboxList(tasks){
-  const container = document.getElementById("inboxList");
+function renderTaskersList(tasks){
+  const container = document.getElementById("taskersList");
   if(!container) return;
   container.innerHTML = "";
   
@@ -737,18 +737,19 @@ function renderInboxList(tasks){
     content.textContent = task.content;
     item.appendChild(content);
     
-    if(task.due){
-      const due = document.createElement("div");
-      due.className = "todoItemDue";
-      due.textContent = task.due.string || task.due.date;
-      item.appendChild(due);
-    }
+    const meta = document.createElement("div");
+    meta.className = "todoItemDue";
+    const parts = [];
+    if(task.recurrence) parts.push(task.recurrence === 'weekly' ? 'Weekly' : 'Monthly');
+    if(task.due) parts.push(task.due.date);
+    if(parts.length) meta.textContent = parts.join(' • ');
+    if(parts.length) item.appendChild(meta);
     
     container.appendChild(item);
   });
   
   if(tasks.length === 0){
-    container.innerHTML = '<div style="opacity:.5;font-size:12px;">No tasks</div>';
+    container.innerHTML = '<div style="opacity:.5;font-size:12px;">No taskers</div>';
   }
 }
 

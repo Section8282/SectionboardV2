@@ -186,12 +186,12 @@ def get_tasks():
     inbound_rows = cur.fetchall()
     
     cur.execute('''
-        SELECT id, title, notes, due_date, priority
+        SELECT id, title, notes, due_date, priority, recurrence
         FROM tasks 
         WHERE list_name = 'inbox' AND is_completed = FALSE
         ORDER BY sort_index, created_at
     ''')
-    inbox_rows = cur.fetchall()
+    tasker_rows = cur.fetchall()
     cur.close()
     conn.close()
     
@@ -206,17 +206,18 @@ def get_tasks():
             "notes": row["notes"]
         })
     
-    inbox = []
-    for row in inbox_rows:
-        inbox.append({
+    taskers = []
+    for row in tasker_rows:
+        taskers.append({
             "id": row["id"],
             "content": row["title"],
             "notes": row["notes"],
             "due": {"date": str(row["due_date"])} if row["due_date"] else None,
-            "priority": row["priority"]
+            "priority": row["priority"],
+            "recurrence": row["recurrence"]
         })
     
-    return jsonify({"inbounds": inbounds, "inbox": inbox})
+    return jsonify({"inbounds": inbounds, "taskers": taskers})
 
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
@@ -245,10 +246,10 @@ def admin_page():
     cur.execute('SELECT * FROM inbounds WHERE is_arrived = FALSE ORDER BY arrival_date')
     inbounds = cur.fetchall()
     cur.execute('SELECT * FROM tasks WHERE list_name = %s AND is_completed = FALSE ORDER BY sort_index, created_at', ('inbox',))
-    inbox = cur.fetchall()
+    taskers = cur.fetchall()
     cur.close()
     conn.close()
-    return render_template("admin.html", inbounds=inbounds, inbox=inbox)
+    return render_template("admin.html", inbounds=inbounds, taskers=taskers)
 
 @app.post("/admin/tasks")
 @admin_login_required
@@ -257,14 +258,15 @@ def add_task():
     title = request.form.get("title", "").strip()
     due_date = request.form.get("due_date") or None
     priority = int(request.form.get("priority", 4))
+    recurrence = request.form.get("recurrence") or None
     
     if title:
         conn = get_db()
         cur = conn.cursor()
         cur.execute('''
-            INSERT INTO tasks (list_name, title, due_date, priority)
-            VALUES (%s, %s, %s, %s)
-        ''', (list_name, title, due_date, priority))
+            INSERT INTO tasks (list_name, title, due_date, priority, recurrence)
+            VALUES (%s, %s, %s, %s, %s)
+        ''', (list_name, title, due_date, priority, recurrence))
         conn.commit()
         cur.close()
         conn.close()
