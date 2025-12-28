@@ -172,6 +172,16 @@ def events():
     merged = filter_and_sort(merged)
     return jsonify(merged)
 
+@app.get("/api/settings")
+def get_settings():
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute('SELECT key, value FROM settings')
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return jsonify({row['key']: row['value'] for row in rows})
+
 @app.get("/api/tasks")
 def get_tasks():
     conn = get_db()
@@ -247,9 +257,35 @@ def admin_page():
     inbounds = cur.fetchall()
     cur.execute('SELECT * FROM tasks WHERE list_name = %s AND is_completed = FALSE ORDER BY priority ASC, due_date ASC NULLS LAST, created_at', ('inbox',))
     taskers = cur.fetchall()
+    cur.execute('SELECT key, value FROM settings')
+    settings_rows = cur.fetchall()
+    settings = {row['key']: row['value'] for row in settings_rows}
     cur.close()
     conn.close()
-    return render_template("admin.html", inbounds=inbounds, taskers=taskers)
+    return render_template("admin.html", inbounds=inbounds, taskers=taskers, settings=settings)
+
+@app.post("/admin/settings")
+@admin_login_required
+def update_settings():
+    timezone = request.form.get("timezone", "").strip()
+    weather_lat = request.form.get("weather_lat", "").strip()
+    weather_lon = request.form.get("weather_lon", "").strip()
+    weather_location_name = request.form.get("weather_location_name", "").strip()
+    
+    conn = get_db()
+    cur = conn.cursor()
+    if timezone:
+        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('timezone', timezone, timezone))
+    if weather_lat:
+        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_lat', weather_lat, weather_lat))
+    if weather_lon:
+        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_lon', weather_lon, weather_lon))
+    if weather_location_name:
+        cur.execute('INSERT INTO settings (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = %s', ('weather_location_name', weather_location_name, weather_location_name))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return redirect(url_for('admin_page'))
 
 @app.post("/admin/tasks")
 @admin_login_required

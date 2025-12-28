@@ -393,34 +393,56 @@ body{
 </div>
 
 <script>
-const TZ="Asia/Tokyo";
-const KADENA={lat:26.3556,lon:127.767};
+let TZ = "Asia/Tokyo";
+let WEATHER = {lat: 26.3556, lon: 127.767, name: "Kadena, Okinawa"};
 
-const fmtYMD = new Intl.DateTimeFormat("en-CA", {
-  timeZone: TZ,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit"
-});
+let fmtYMD, fmtWeekday, fmtTime;
 
-const fmtWeekday = new Intl.DateTimeFormat("en-US", {
-  timeZone: TZ,
-  weekday: "short"
-});
+function initFormatters() {
+  fmtYMD = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  fmtWeekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
+    weekday: "short"
+  });
+  fmtTime = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+initFormatters();
 
-const fmtTime = new Intl.DateTimeFormat("en-US", {
-  timeZone: TZ,
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true
-});
+async function loadSettings() {
+  try {
+    const res = await fetch("/api/settings");
+    if (res.ok) {
+      const s = await res.json();
+      if (s.timezone) TZ = s.timezone;
+      if (s.weather_lat) WEATHER.lat = parseFloat(s.weather_lat);
+      if (s.weather_lon) WEATHER.lon = parseFloat(s.weather_lon);
+      if (s.weather_location_name) {
+        WEATHER.name = s.weather_location_name;
+        document.querySelector(".weatherLocation").textContent = s.weather_location_name;
+      }
+      initFormatters();
+    }
+  } catch(e) {
+    console.log("Settings error:", e);
+  }
+}
 
 function ymdInTokyo(d){
   return fmtYMD.format(d);
 }
 
 function weekdayIndexTokyo(d){
-  const w = fmtWeekday.format(d); // Sun Mon Tue...
+  const w = fmtWeekday.format(d);
   const map = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
   return map[w] ?? 0;
 }
@@ -465,7 +487,7 @@ function fmtTimeLower(iso){
 
 async function loadWeather(){
   try{
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${KADENA.lat}&longitude=${KADENA.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&temperature_unit=fahrenheit&timezone=${TZ}`;
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${WEATHER.lat}&longitude=${WEATHER.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&temperature_unit=fahrenheit&timezone=${TZ}`;
     const j=await fetch(u).then(r=>r.json());
 
     const temp = Math.round(j.current.temperature_2m);
@@ -753,20 +775,20 @@ function renderTaskersList(tasks){
   }
 }
 
-tick();
-setInterval(tick,1000);
-
-loadWeather();
-setInterval(loadWeather,600000);
-
-loadEvents();
-setInterval(loadEvents,300000);
-
-loadYenRate();
-setInterval(loadYenRate,300000);
-
-loadTasks();
-setInterval(loadTasks,60000);
+async function init() {
+  await loadSettings();
+  tick();
+  setInterval(tick,1000);
+  loadWeather();
+  setInterval(loadWeather,600000);
+  loadEvents();
+  setInterval(loadEvents,300000);
+  loadYenRate();
+  setInterval(loadYenRate,300000);
+  loadTasks();
+  setInterval(loadTasks,60000);
+}
+init();
 </script>
 </body>
 </html>
