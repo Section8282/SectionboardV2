@@ -4,3 +4,16 @@ gunicorn
 icalendar
 requests
 psycopg2-binary
+email_validator
+flask
+flask-sqlalchemy
+gunicorn
+psycopg2-binary
+email_validator
+flask
+flask-login
+flask-sqlalchemy
+gunicorn
+icalendar
+psycopg2-binary
+requests
