@@ -336,5 +336,45 @@ def delete_inbound(inbound_id):
     conn.close()
     return redirect(url_for('admin_page'))
 
+@app.post("/admin/inbounds/<int:inbound_id>/edit")
+@admin_login_required
+def edit_inbound(inbound_id):
+    arrival_date = request.form.get("arrival_date")
+    name = request.form.get("name", "").strip()
+    afsc = request.form.get("afsc", "").strip()
+    sponsor = request.form.get("sponsor", "").strip()
+    
+    if name and arrival_date:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute('''
+            UPDATE inbounds SET arrival_date = %s, name = %s, afsc = %s, sponsor = %s
+            WHERE id = %s
+        ''', (arrival_date, name, afsc or None, sponsor or None, inbound_id))
+        conn.commit()
+        cur.close()
+        conn.close()
+    return redirect(url_for('admin_page'))
+
+@app.post("/admin/tasks/<int:task_id>/edit")
+@admin_login_required
+def edit_task(task_id):
+    title = request.form.get("title", "").strip()
+    due_date = request.form.get("due_date") or None
+    priority = int(request.form.get("priority", 4))
+    recurrence = request.form.get("recurrence") or None
+    
+    if title:
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute('''
+            UPDATE tasks SET title = %s, due_date = %s, priority = %s, recurrence = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE id = %s
+        ''', (title, due_date, priority, recurrence, task_id))
+        conn.commit()
+        cur.close()
+        conn.close()
+    return redirect(url_for('admin_page'))
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
