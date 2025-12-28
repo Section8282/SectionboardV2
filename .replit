@@ -36,3 +36,8 @@ externalPort = 80
 [deployment]
 deploymentTarget = "autoscale"
 run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "backend.app:app"]
+
+[userenv]
+
+[userenv.shared]
+PUBLIC_ICAL_URL = "webcal://p115-caldav.icloud.com/published/2/MTcxMTgzMDIxMTcxMTgzMF7wv0c2_f9Zzj3TVXNn5lLJt5rX11bEGWXkpvS2mZcElESKIRV28nubpAcXeu007V4p0EVI5ZFc_fV7oQK3Wt0"
