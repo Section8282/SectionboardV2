@@ -18,13 +18,15 @@ body{
 
 .wrap{
   height:100%;
-  display:grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap:24px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
   padding:34px;
   box-sizing:border-box;
 }
 
+.topRow{display:flex;gap:20px;align-items:stretch}
+.bottomRow{display:flex;gap:18px;flex:1;min-height:0}
 .left{display:flex;flex-direction:column;gap:18px;align-content:start}
 .right{display:flex;flex-direction:column;height:100%}
 
@@ -173,7 +175,8 @@ body{
 }
 
 .cal{
-  height:100%;
+  flex:1;
+  min-width:0;
   background:rgba(0,0,0,.22);
   border:1px solid rgba(255,255,255,.1);
   border-radius:14px;
@@ -464,7 +467,7 @@ body{
 <div class="overlay"></div>
 
 <div class="wrap">
-  <div class="left">
+  <div class="topRow">
     <div class="dateTimeWeather">
       <div class="dateTime">
         <div class="time" id="time"></div>
@@ -488,6 +491,16 @@ body{
       </div>
     </div>
 
+    <div class="cal">
+      <div class="dow">
+        <div>Sun</div><div>Mon</div><div>Tue</div>
+        <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+      <div class="grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <div class="bottomRow">
     <div class="worldClocks" id="worldClocks">
       <div class="worldClock"><div class="worldClockTime" id="clock-kadena">----</div><div class="worldClockDate" id="date-kadena">--/--</div><div class="worldClockLabel">Kadena</div></div>
       <div class="worldClock"><div class="worldClockTime" id="clock-offutt">----</div><div class="worldClockDate" id="date-offutt">--/--</div><div class="worldClockLabel">Offutt</div></div>
@@ -505,16 +518,6 @@ body{
         <div class="todoPanelHeader">Inbounds</div>
         <div class="todoItems" id="inboundsList"></div>
       </div>
-    </div>
-  </div>
-
-  <div class="right">
-    <div class="cal">
-      <div class="dow">
-        <div>Sun</div><div>Mon</div><div>Tue</div>
-        <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-      </div>
-      <div class="grid" id="calGrid"></div>
     </div>
   </div>
 </div>
